@@ -4,7 +4,7 @@
 set -uo pipefail
 if [ $# = 0 ]; then
   L="$(mktemp -d)"; pids=(); bad=0
-  for g in approve reject conflict refuse history; do bash "$0" $g > "$L/$g" 2>&1 & pids+=($!); done
+  for g in approve reject conflict refuse history latest; do bash "$0" $g > "$L/$g" 2>&1 & pids+=($!); done
   for p in "${pids[@]}"; do wait "$p" || bad=1; done
   cat "$L"/*; rm -rf "$L"; [ $bad = 0 ] && echo "ALL PASSED" || echo "SOMETHING FAILED"; exit $bad
 fi
@@ -111,6 +111,31 @@ git clone -q "$T/server.git" "$T/gh"; g merge -q --no-ff -m "Merge pull request 
 as sam $R list; ! grep -qF "$G" <<< "$out"; ok $? "a proposal merged on GitHub leaves the list"
 as bob $P status; has "APPROVED  $G" "its author sees APPROVED"
 as sam $R undo "$G" "Too short"; has "Undone:" "it can be undone too"
+;;
+latest)
+echo "Always the latest version"
+L=team/scripts/latest.sh; SV="$T/server.git"
+use()  { out="$(printf '{"tool_name":"Skill","tool_input":{"skill":"%s"}}' "$1" | TEAM_SKILLS_HOME="$T/${2:-alice}" bash "$T/$L" PreToolUse 2>&1)"; }
+typed(){ out="$(printf '{"hook_event_name":"UserPromptExpansion","command_name":"%s"}' "$1" | TEAM_SKILLS_HOME="$T/alice" bash "$T/$L" UserPromptExpansion 2>&1)"; }
+talk() { out="$(echo '{"source":"startup"}' | TEAM_SKILLS_HOME="$T/alice" bash "$T/$L" SessionStart 2>&1)"; }
+talk; [ -z "$out" ]; ok $? "says nothing when a conversation starts up to date"
+use team:$N; [ -z "$out" ]; ok $? "says nothing when the skill is up to date"
+new bob 's/^- Scale: .*/- Scale: `E50` "for" 1:50./' "Scale" "Plotter"; A=$id
+use team:$N; [ -z "$out" ]; ok $? "a proposal that waits is not used"
+as sam $R show "$A"; as sam $R approve "$A"
+use team:$N; has 'E50` \"for\" 1:50' "approved: the next use gets it at once"
+typed team:$N; has 'E50`' "also when the skill is typed"
+typed $N; has 'E50`' "also without the team: prefix"
+use other:$N; [ -z "$out" ]; ok $? "leaves other plugins alone"
+as sam $R undo "$A" "Wrong"; use team:$N; [ -z "$out" ]; ok $? "undone: the next use goes back"
+as alice $P start door-check --new
+printf -- '---\nname: door-check\ndescription: Checks door widths. Use when someone asks to check doors.\n---\n\nList doors under 80 cm.\n' > "$T/alice/drafts/plugins/team/skills/door-check/SKILL.md"
+as alice $P send "Add door-check" "Weekly"; id="$(sed -n 's/^Sent: //p' <<< "$out")"; as sam $R show "$id"; as sam $R approve "$id"
+talk; has "team:door-check: Checks door widths" "a new skill is announced when a conversation starts"
+f="$(grep -oE 'File: [^\\]*SKILL.md' <<< "$out" | cut -c7-)"; grep -q "80 cm" "$f"; ok $? "its file can be read"
+mv "$SV" "$SV.off"; use team:$N; has "may not be the latest" "no connection: Claude warns the user"
+talk; has "may not be the latest" "also when a conversation starts"; use team:$N carol; has "may not be the latest" "also on a new computer"
+mv "$SV.off" "$SV"; use team:$N; [ -z "$out" ]; ok $? "back to normal afterwards"
 ;;
 esac
 

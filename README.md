@@ -41,6 +41,7 @@ Give the address of the company's repository. Then open a new session in Claude 
 
 - **Improve a skill:** correct Claude and say it is for the team, or type `/team:improve-skill`.
 - **Review:** the supervisor types `/team:review-proposals`.
+- **Always the latest:** Claude checks the company's repository when a conversation starts and each time a team skill is used.
 
 The company's repository has its own guide with the details.
 

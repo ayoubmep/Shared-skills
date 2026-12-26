@@ -1,0 +1,14 @@
+{
+  "description": "Makes every conversation, and every use of a team skill, follow the latest approved version",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/latest.sh\" SessionStart", "timeout": 40, "statusMessage": "Checking the team's skills" }] }
+    ],
+    "UserPromptExpansion": [
+      { "hooks": [{ "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/latest.sh\" UserPromptExpansion", "timeout": 40, "statusMessage": "Checking the team's skills" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Skill", "hooks": [{ "type": "command", "shell": "bash", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/latest.sh\" PreToolUse", "timeout": 40, "statusMessage": "Checking the team's skills" }] }
+    ]
+  }
+}

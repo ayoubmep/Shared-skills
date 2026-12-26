@@ -14,7 +14,13 @@ irm https://raw.githubusercontent.com/ayoubmep/Shared-skills/main/install.ps1 | 
 
 When it asks for the address, give: `{{REPO}}`
 
-Then open a new session in Claude Code. Approved changes arrive by themselves. Running the same command again also updates.
+Then open a new session in Claude Code.
+
+## Always the latest version
+
+Claude checks this repository each time a conversation starts and each time a team skill is used. It takes a few seconds. An approved change is used at once, by everyone, without restarting. If the check fails, Claude says that the skills may not be the latest: check the connection, or your access to this repository.
+
+A skill already read in a conversation is checked again the next time it is used, not between two messages.
 
 ## For everyone
 

@@ -54,7 +54,7 @@ approve)
   fi
   git push -q --atomic origin "$MAIN_BRANCH" --force-with-lease="refs/heads/proposal/$id:$sha" ":refs/heads/proposal/$id" ||
     { git reset -q --hard "origin/$MAIN_BRANCH"; die "could not publish. Nothing was changed. If GitHub protects $MAIN_BRANCH, approve on the pull request page."; }
-  echo "Approved: $id. People receive it at their next plugin update." ;;
+  echo "Approved: $id. Everyone gets it the next time they use the skill." ;;
 
 reject)
   reason="$(tr '\n' ' ' <<< "${2:-}" | sed 's/ *$//')"; [ -n "$reason" ] || die 'usage: reject <proposal> "<reason>"'
@@ -80,7 +80,7 @@ undo)
     { git revert --abort 2>/dev/null; fresh_main; die "later changes depend on this one. Nothing was changed. Propose a correction instead."; }
   git commit -q -m "Undone: $id" -m "Reason: $reason" -m "Proposal-Undone: $id" || die "already undone."
   git push -q origin "$MAIN_BRANCH" || { git reset -q --hard "origin/$MAIN_BRANCH"; die "could not publish. Nothing was changed."; }
-  echo "Undone: $id. People go back to the previous rule at their next plugin update." ;;
+  echo "Undone: $id. Everyone goes back to the previous rule the next time they use the skill." ;;
 
 *) echo 'usage: review.sh list | show <proposal> | approve <proposal> | reject <proposal> "<reason>" | history | undo <proposal> "<reason>" | whoami "Name" "email"' ;;
 esac
