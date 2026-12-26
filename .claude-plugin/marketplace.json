@@ -1,0 +1,12 @@
+{
+  "name": "shared-skills",
+  "owner": { "name": "Your company" },
+  "description": "Skills shared by the whole team. Everyone improves them, one supervisor approves.",
+  "plugins": [
+    {
+      "name": "team",
+      "source": "./plugins/team",
+      "description": "The team's shared skills, plus the commands to improve and review them"
+    }
+  ]
+}

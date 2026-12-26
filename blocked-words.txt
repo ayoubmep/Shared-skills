@@ -1,0 +1,2 @@
+# Client and project names that must never appear in a shared skill.
+# One per line. Capital letters do not matter. Lines starting with # are ignored.

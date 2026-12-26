@@ -1,0 +1,17 @@
+# Checks each proposal with the approved version of the rules, not the proposal's own.
+name: Check proposal
+on: { pull_request: { branches: [main] } }
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - name: Check
+        env: { PR: "${{ github.event.pull_request.number }}" }
+        run: |
+          git fetch -q origin "pull/$PR/head"
+          head="$(git rev-parse FETCH_HEAD)"
+          . plugins/team/scripts/common.sh
+          check_change "$(git merge-base origin/main "$head")" "$head" no
